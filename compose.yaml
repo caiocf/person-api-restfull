@@ -1,0 +1,5 @@
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:${PERSON_API_PORT:-8080}:8080"

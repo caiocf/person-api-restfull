@@ -6,13 +6,26 @@ O projeto também inclui um cadastro de livros e operações de upload e downloa
 
 ## Executar localmente
 
-Use Java 11 e Maven 3. O perfil padrão usa H2 em memória e carrega registros de exemplo a partir de [schema.sql](src/main/resources/schema.sql). Reiniciar a aplicação reinicia esses dados.
+### Com Docker Compose
+
+Com Docker e o plugin Docker Compose instalados, execute na raiz do projeto:
+
+```sh
+docker compose up --build -d
+docker compose logs -f api
+```
+
+O build usa Maven e Java 11 dentro do contêiner. A API fica disponível apenas na interface local em `http://localhost:8080`. Se a porta 8080 estiver ocupada, use `PERSON_API_PORT=8081 docker compose up --build -d` e troque a porta nos exemplos.
+
+Explore os endpoints pelo [Swagger UI](http://localhost:8080/swagger-ui/index.html) ou importe a [coleção Postman](collections/Person.postman_collection.json). Use `Ctrl+C` para sair da visualização dos logs e `docker compose down` para encerrar o lab.
+
+### Com Java e Maven instalados
 
 ```sh
 mvn spring-boot:run
 ```
 
-A API fica em `http://localhost:8080`. Explore os endpoints pelo [Swagger UI](http://localhost:8080/swagger-ui/index.html) ou importe a [coleção Postman](collections/Person.postman_collection.json).
+Os dois caminhos usam H2 em memória e carregam registros de exemplo a partir de [schema.sql](src/main/resources/schema.sql). Os dados do banco voltam ao estado inicial ao reiniciar a aplicação.
 
 ## Testar autenticação e versionamento
 
@@ -40,12 +53,6 @@ curl -fsS -H "Authorization: Bearer $TOKEN" \
 
 A coleção, o banco em memória e a configuração de segurança são de demonstração. Antes de executar fora de um ambiente de laboratório, revise as contas iniciais, o segredo de assinatura JWT e a exposição do console H2.
 
-## Build e contêiner
+## Pipeline de referência
 
-```sh
-mvn package
-docker build -t person-api:local .
-docker run --rm -p 127.0.0.1:8080:8080 person-api:local
-```
-
-O [workflow do GitHub Actions](.github/workflows/build.yml) registra um exemplo de pipeline com Maven, Docker Hub e Amazon ECS. A etapa de ECS depende de credenciais e de recursos configurados no destino. Para explorar a API, basta a execução local acima.
+O [workflow do GitHub Actions](.github/workflows/build.yml) registra um exemplo de pipeline com Maven, Docker Hub e Amazon ECS. A etapa de ECS depende de credenciais e de recursos configurados no destino. Para explorar a API, basta a execução local do Compose.
